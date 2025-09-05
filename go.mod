@@ -5,6 +5,7 @@ go 1.22.1
 require (
 	github.com/fatih/color v1.16.0
 	golang.org/x/text v0.15.0
+	gopkg.in/yaml.v2 v2.4.0
 )
 
 require (

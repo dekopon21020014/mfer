@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 
+	yaml "gopkg.in/yaml.v2"
+
 	m "github.com/dekopon21020014/mfer/pkg/mfer"
 	"github.com/dekopon21020014/mfer/pkg/mfer2physionet"
 	"github.com/dekopon21020014/mfer/pkg/std12lead"
@@ -18,6 +20,7 @@ func main() {
 	// コマンドラインオプション
 	outputDir := flag.String("d", ".", "出力先ディレクトリ")
 	parallel := flag.Int("p", 4, "並列処理の数")
+	yamlOnly := flag.Bool("yaml", false, "YAMLファイルのみ出力して終了する")
 	flag.Parse()
 
 	// 入力パスを取得
@@ -43,14 +46,14 @@ func main() {
 
 	if info.IsDir() {
 		// ディレクトリ内の.mwfファイルを並列で処理
-		processDirectory(inputPath, *outputDir, *parallel)
+		processDirectory(inputPath, *outputDir, *parallel, *yamlOnly)
 	} else {
 		// 単一ファイルを処理
-		processFile(inputPath, *outputDir)
+		processFile(inputPath, *outputDir, *yamlOnly)
 	}
 }
 
-func processDirectory(inputDir, outputDir string, parallel int) {
+func processDirectory(inputDir, outputDir string, parallel int, yamlOnly bool) {
 	// .mwfファイルを収集
 	var files []string
 	err := filepath.Walk(inputDir, func(path string, info os.FileInfo, err error) error {
@@ -82,7 +85,7 @@ func processDirectory(inputDir, outputDir string, parallel int) {
 		go func() {
 			defer wg.Done()
 			for file := range fileChan {
-				processFile(file, outputDir)
+				processFile(file, outputDir, yamlOnly)
 			}
 		}()
 	}
@@ -91,12 +94,19 @@ func processDirectory(inputDir, outputDir string, parallel int) {
 	wg.Wait()
 }
 
-func processFile(inputPath, outputDir string) {
+func processFile(inputPath, outputDir string, yamlOnly bool) {
 	// MFERファイルをロード
 	mfer := m.NewMfer()
 	mfer, err := m.LoadMfer(mfer, inputPath)
 	if err != nil {
-		fmt.Printf("エラー: MFERファイルのロードに失敗しました: %s\n", inputPath)
+		fmt.Printf("エラー: MFERファイルのロードに失敗しました: %s, %s\n", inputPath, err)
+		return
+	}
+
+	if yamlOnly {
+		if err := saveMferAsYaml(mfer, outputDir, inputPath); err != nil {
+			fmt.Printf("エラー: YAML保存に失敗しました: %s\n", err)
+		}
 		return
 	}
 
@@ -153,4 +163,23 @@ func processFile(inputPath, outputDir string) {
 		fmt.Printf("エラー: .heaファイルの作成に失敗しました: %s\n", err)
 		return
 	}
+}
+
+func saveMferAsYaml(mfer m.Mfer, outputDir, inputPath string) error {
+	base := filepath.Base(inputPath)
+	ext := filepath.Ext(base)
+	yamlName := strings.TrimSuffix(base, ext) + ".yaml"
+	yamlPath := filepath.Join(outputDir, yamlName)
+
+	mferYaml, err := yaml.Marshal(mfer)
+	if err != nil {
+		return fmt.Errorf("YAML変換失敗: %w", err)
+	}
+
+	err = os.WriteFile(yamlPath, mferYaml, 0644)
+	if err != nil {
+		return fmt.Errorf("ファイル書き込み失敗: %w", err)
+	}
+
+	return nil
 }
