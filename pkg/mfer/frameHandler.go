@@ -100,6 +100,7 @@ func handleInformation(mfer *Mfer, bytes []byte, length uint32) error {
 func handleFilter(mfer *Mfer, bytes []byte, length uint32) error {
 	lastIndex := len(mfer.Frames) - 1
 	mfer.Frames[lastIndex].WaveForm.Filter = string(bytes)
+	//print("filter = ", mfer.Frames[lastIndex].WaveForm.Filter, "\n")
 	return nil
 }
 

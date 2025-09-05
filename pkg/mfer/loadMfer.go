@@ -57,6 +57,7 @@ func LoadMfer(mfer Mfer, path string) (Mfer, error) {
 			case "Helper":
 				return helperHandlerMap[tagCode]
 			default:
+				print("default\n")
 				return nil
 			}
 		}()
