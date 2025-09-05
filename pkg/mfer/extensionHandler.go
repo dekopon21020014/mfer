@@ -2,7 +2,6 @@ package mfer
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/dekopon21020014/mfer/pkg/byteorder"
 	"github.com/fatih/color"
@@ -63,7 +62,13 @@ func handleValue(mfer *Mfer, bytes []byte, length uint32) error {
 	}
 
 	val := string(bytes[6:int(length)])
-	_ = fmt.Sprintf("Value\n  code = %d, time = %d, val = %s\n", code, time, val)
+	value := Value{
+		Code:  code,
+		Time:  int32(time),
+		Value: val,
+	}
+	mfer.Extensions.Values = append(mfer.Extensions.Values, value)
+	// fmt.Printf("Value\n  code = %d, time = %d, val = %s.\n", code, time, val)
 	return nil
 }
 

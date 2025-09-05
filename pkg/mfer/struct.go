@@ -76,7 +76,7 @@ type Channel struct {
 	TagCode byte
 	Length  byte
 	//Ldn
-	Data []byte
+	Data []byte `yaml:"-"`
 }
 
 type WaveForm struct {
@@ -87,7 +87,7 @@ type WaveForm struct {
 	Information string
 	Filter      string /* 広域，低域とか */
 	IpdCode     byte   /* 無条件間引きとか，線形補完とか stringの説明もある？ */
-	Data        []byte /* 波形データどうやって保存しようかな */
+	Data        []byte `yaml:"-"` /* 波形データどうやって保存しようかな */
 }
 
 // type Attribute struct {
@@ -106,13 +106,13 @@ type Control struct {
 
 type Extensions struct {
 	Preamble         string
-	Event            Event  /* イベントコード 開始時刻，　持続時間　イベント情報の4つがある */
-	Value            int    /* 値コード，時刻ポイント，値の3つがある */
-	Condition        int    /* 記録条件，説明コード1, 説明コード２，開始ポイント，接続時間，説明内容 */
-	Error            int    /* *波形変換誤差 */
-	Group            int    /* グループ定義 */
-	ReferencePointer string /* URLなどによって参照するらしい */
-	Signiture        int    /* 署名方法と署名データがある */
+	Event            Event   /* イベントコード 開始時刻，　持続時間　イベント情報の4つがある */
+	Values           []Value /* 値コード，時刻ポイント，値の3つがある */
+	Condition        int     /* 記録条件，説明コード1, 説明コード２，開始ポイント，接続時間，説明内容 */
+	Error            int     /* *波形変換誤差 */
+	Group            int     /* グループ定義 */
+	ReferencePointer string  /* URLなどによって参照するらしい */
+	Signiture        int     /* 署名方法と署名データがある */
 }
 
 type Event struct {
@@ -120,6 +120,12 @@ type Event struct {
 	Begin    uint32
 	Duration uint32
 	Info     string
+}
+
+type Value struct {
+	Code  uint16
+	Time  int32
+	Value string
 }
 
 type Helper struct {
